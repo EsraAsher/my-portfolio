@@ -353,6 +353,19 @@
           90% { transform: translateY(-502%); }
           100% { transform: translateY(-500%); }
         }
+
+        /* Responsive fix for animated subtitle on mobile */
+        @media (max-width: 640px) {
+            .loader {
+                flex-direction: column;
+                align-items: center;
+                height: auto;
+                font-size: 20px;
+            }
+            .words {
+                height: 30px;
+            }
+        }
     </style>
 </head>
 <body class="antialiased">
