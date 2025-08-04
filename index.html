@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liku Mondal // Video Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Staatliches&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles to complement Tailwind */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111111;
+            color: #E5E5E5;
+            overflow-x: hidden; /* Prevent horizontal scrollbar from animation */
+        }
+        .font-poppins {
+            font-family: 'Poppins', sans-serif;
+        }
+        .accent-color {
+            color: #34D399; /* Emerald Green */
+        }
+        .bg-accent-color {
+            background-color: #34D399;
+        }
+        .project-card:hover .project-overlay {
+            opacity: 1;
+            backdrop-filter: blur(4px);
+        }
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+        .modal-content {
+            transition: transform 0.25s ease;
+        }
+        .section-fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .section-fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Sliding Thumbnail Animation */
+        .thumbnail-scroller {
+            display: flex;
+            animation: scroll 75s linear infinite; /* Slowed down for more items */
+        }
+
+        .thumbnail-showcase:hover .thumbnail-scroller {
+            animation-play-state: paused;
+        }
+
+        @keyframes scroll {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .thumbnail-item {
+            flex-shrink: 0;
+            width: 320px; /* Adjust width as needed */
+            margin-right: 1rem;
+        }
+
+        /* Hire Me Button CSS */
+        .button {
+         --h-button: 48px;
+         --w-button: 120px; /* Adjusted width for "Hire me!" */
+         --round: 0.75rem;
+         cursor: pointer;
+         position: relative;
+         display: inline-flex;
+         align-items: center;
+         justify-content: center;
+         overflow: hidden;
+         transition: all 0.25s ease;
+         background: radial-gradient(
+             65.28% 65.28% at 50% 100%,
+             rgba(223, 113, 255, 0.8) 0%,
+             rgba(223, 113, 255, 0) 100%
+           ),
+           linear-gradient(0deg, #7a5af8, #7a5af8);
+         border-radius: var(--round);
+         border: none;
+         outline: none;
+         padding: 12px 18px;
+        }
+        .button::before,
+        .button::after {
+         content: "";
+         position: absolute;
+         inset: var(--space);
+         transition: all 0.5s ease-in-out;
+         border-radius: calc(var(--round) - var(--space));
+         z-index: 0;
+        }
+        .button::before {
+         --space: 1px;
+         background: linear-gradient(
+           177.95deg,
+           rgba(255, 255, 255, 0.19) 0%,
+           rgba(255, 255, 255, 0) 100%
+         );
+        }
+        .button::after {
+         --space: 2px;
+         background: radial-gradient(
+             65.28% 65.28% at 50% 100%,
+             rgba(223, 113, 255, 0.8) 0%,
+             rgba(223, 113, 255, 0) 100%
+           ),
+           linear-gradient(0deg, #7a5af8, #7a5af8);
+        }
+        .button:active {
+         transform: scale(0.95);
+        }
+
+        .fold {
+         z-index: 1;
+         position: absolute;
+         top: 0;
+         right: 0;
+         height: 1rem;
+         width: 1rem;
+         display: inline-block;
+         transition: all 0.5s ease-in-out;
+         background: radial-gradient(
+           100% 75% at 55%,
+           rgba(223, 113, 255, 0.8) 0%,
+           rgba(223, 113, 255, 0) 100%
+         );
+         box-shadow: 0 0 3px black;
+         border-bottom-left-radius: 0.5rem;
+         border-top-right-radius: var(--round);
+        }
+        .fold::after {
+         content: "";
+         position: absolute;
+         top: 0;
+         right: 0;
+         width: 150%;
+         height: 150%;
+         transform: rotate(45deg) translateX(0%) translateY(-18px);
+         background-color: #e8e8e8;
+         pointer-events: none;
+        }
+        .button:hover .fold {
+         margin-top: -1rem;
+         margin-right: -1rem;
+        }
+
+        .points_wrapper {
+         overflow: hidden;
+         width: 100%;
+         height: 100%;
+         pointer-events: none;
+         position: absolute;
+         z-index: 1;
+        }
+
+        .points_wrapper .point {
+         bottom: -10px;
+         position: absolute;
+         animation: floating-points infinite ease-in-out;
+         pointer-events: none;
+         width: 2px;
+         height: 2px;
+         background-color: #fff;
+         border-radius: 9999px;
+        }
+        @keyframes floating-points {
+         0% {
+           transform: translateY(0);
+         }
+         85% {
+           opacity: 0;
+         }
+         100% {
+           transform: translateY(-55px);
+           opacity: 0;
+         }
+        }
+        .points_wrapper .point:nth-child(1) { left: 10%; opacity: 1; animation-duration: 2.35s; animation-delay: 0.2s; }
+        .points_wrapper .point:nth-child(2) { left: 30%; opacity: 0.7; animation-duration: 2.5s; animation-delay: 0.5s; }
+        .points_wrapper .point:nth-child(3) { left: 25%; opacity: 0.8; animation-duration: 2.2s; animation-delay: 0.1s; }
+        .points_wrapper .point:nth-child(4) { left: 44%; opacity: 0.6; animation-duration: 2.05s; }
+        .points_wrapper .point:nth-child(5) { left: 50%; opacity: 1; animation-duration: 1.9s; }
+        .points_wrapper .point:nth-child(6) { left: 75%; opacity: 0.5; animation-duration: 1.5s; animation-delay: 1.5s; }
+        .points_wrapper .point:nth-child(7) { left: 88%; opacity: 0.9; animation-duration: 2.2s; animation-delay: 0.2s; }
+        .points_wrapper .point:nth-child(8) { left: 58%; opacity: 0.8; animation-duration: 2.25s; animation-delay: 0.2s; }
+        .points_wrapper .point:nth-child(9) { left: 98%; opacity: 0.6; animation-duration: 2.6s; animation-delay: 0.1s; }
+        .points_wrapper .point:nth-child(10) { left: 65%; opacity: 1; animation-duration: 2.5s; animation-delay: 0.2s; }
+
+        .inner {
+         z-index: 2;
+         gap: 6px;
+         position: relative;
+         width: 100%;
+         color: white;
+         display: inline-flex;
+         align-items: center;
+         justify-content: center;
+         font-size: 18px; /* Increased font size */
+         font-weight: 600; /* Bolder font */
+         line-height: 1.5;
+         transition: color 0.2s ease-in-out;
+        }
+
+        .inner svg.icon {
+         width: 20px; /* Increased icon size */
+         height: 20px;
+         transition: fill 0.1s linear;
+        }
+
+        .button:focus svg.icon { fill: white; }
+        .button:hover svg.icon {
+         fill: transparent;
+         animation:
+           dasharray 1s linear forwards,
+           filled 0.1s linear forwards 0.95s;
+        }
+        @keyframes dasharray { from { stroke-dasharray: 0 0 0 0; } to { stroke-dasharray: 68 68 0 0; } }
+        @keyframes filled { to { fill: white; } }
+
+        /* New Glitch Title CSS */
+        .jt {
+          position: relative;
+          font-size: 15vmin; /* Responsive font size */
+          font-family: 'Staatliches', sans-serif;
+          text-transform: uppercase;
+          font-display: swap;
+          text-shadow: 0 0 10px tomato;
+          color: tomato;
+          margin: 0;
+          padding: 0;
+        }
+
+        .jt__row {
+          display: block;
+        }
+        .jt__row:nth-child(1) {
+          clip-path: polygon(-10% 75%, 110% 75%, 110% 110%, -10% 110%);
+        }
+        .jt__row:nth-child(2) {
+          clip-path: polygon(-10% 50%, 110% 50%, 110% 75.3%, -10% 75.3%);
+        }
+        .jt__row:nth-child(3) {
+          clip-path: polygon(-10% 25%, 110% 25%, 110% 50.3%, -10% 50.3%);
+        }
+        .jt__row:nth-child(4) {
+          clip-path: polygon(-10% 0%, 110% 0%, 110% 25.3%, -10% 25.3%);
+        }
+
+        .jt__row.jt__row--sibling {
+          position: absolute;
+          top: 0;
+          left: 0;
+          user-select: none;
+        }
+
+        .jt__text {
+          display: block;
+          transform-origin: bottom left;
+          animation: moveIn 2s 0s cubic-bezier(.36,0,.06,1) alternate infinite ;
+        }
+        .jt__row:nth-child(1) .jt__text {
+          transform: translateY(-0.1em);
+        }
+        .jt__row:nth-child(2) .jt__text {
+          transform: translateY(-0.3em) scaleY(1.1);
+        }
+        .jt__row:nth-child(3) .jt__text {
+          transform: translateY(-0.5em) scaleY(1.2) ;
+        }
+        .jt__row:nth-child(4) .jt__text {
+          transform: translateY(-0.7em) scaleY(1.3) ;
+        }
+
+        @keyframes moveIn {
+          50%, 100% { 
+            transform: translateY(0em)
+          }
+          0%    { 
+          opacity: 0; 
+          filter: blur(10px);
+          
+          }
+          100% { 
+          opacity: 1; 
+          filter: blur(0px);
+          }
+        }
+        
+        /* Animated subtitle CSS */
+        .loader {
+          --bg-color: #111;
+          background-color: var(--bg-color);
+          color: rgb(124, 124, 124);
+          font-family: "Poppins", sans-serif;
+          font-weight: 500;
+          font-size: 25px;
+          box-sizing: content-box;
+          height: 40px;
+          padding: 10px 10px;
+          display: flex;
+          border-radius: 8px;
+        }
+
+        .words {
+          overflow: hidden;
+          position: relative;
+        }
+        .words::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            var(--bg-color) 10%,
+            transparent 30%,
+            transparent 70%,
+            var(--bg-color) 90%
+          );
+          z-index: 20;
+        }
+
+        .word {
+          display: block;
+          height: 100%;
+          padding-left: 6px;
+          color: #956afa;
+          animation: spin_4991 5s infinite; /* Adjusted duration */
+        }
+
+        @keyframes spin_4991 {
+          10% { transform: translateY(-102%); }
+          20% { transform: translateY(-100%); }
+          30% { transform: translateY(-202%); }
+          40% { transform: translateY(-200%); }
+          50% { transform: translateY(-302%); }
+          60% { transform: translateY(-300%); }
+          70% { transform: translateY(-402%); }
+          80% { transform: translateY(-400%); }
+          90% { transform: translateY(-502%); }
+          100% { transform: translateY(-500%); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header / Hero Section -->
+    <header id="home" class="h-screen min-h-[600px] flex flex-col justify-center items-center text-center p-4">
+        <div class="max-w-3xl mx-auto">
+            <div class="flex justify-center">
+                <h1 class="jt">
+                  <span class="jt__row">
+                    <span class="jt__text">Liku Mondal</span>
+                  </span>
+                  <span class="jt__row jt__row--sibling" aria-hidden="true">
+                    <span class="jt__text">Liku Mondal</span>
+                  </span>
+                  <span class="jt__row jt__row--sibling" aria-hidden="true">
+                    <span class="jt__text">Liku Mondal</span>
+                  </span>
+                  <span class="jt__row jt__row--sibling" aria-hidden="true">
+                    <span class="jt__text">Liku Mondal</span>
+                  </span>
+                </h1>
+            </div>
+            <p class="mt-4 text-lg md:text-xl text-gray-300">Video Editor & Storyteller</p>
+            <div class="flex justify-center mt-2">
+                <div class="loader">
+                  <p>get your own videos</p>
+                  <div class="words">
+                    <span class="word">edited faster</span>
+                    <span class="word">for cheap</span>
+                    <span class="word">in style</span>
+                    <span class="word">flawlessly</span>
+                    <span class="word">without delay</span>
+                    <span class="word">edited faster</span> <!-- Duplicated for smooth loop -->
+                  </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-8 flex space-x-6">
+             <a href="https://www.youtube.com/@Liku_Mondal" target="_blank" class="text-gray-400 hover:text-white transition-colors duration-300">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17z"></path><path d="m10 15 5-3-5-3z"></path></svg>
+            </a>
+            <a href="https://www.instagram.com/likumondal_/" target="_blank" class="text-gray-400 hover:text-white transition-colors duration-300">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+            </a>
+            <a href="https://www.linkedin.com/in/likumondal/" target="_blank" class="text-gray-400 hover:text-white transition-colors duration-300">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+            </a>
+        </div>
+        <div class="absolute bottom-10 animate-bounce">
+            <a href="#work">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg>
+            </a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-16 md:py-24">
+        
+        <!-- Work Section -->
+        <section id="work" class="section-fade-in space-y-16">
+            
+            <!-- Overall Work Section Title -->
+            <div class="text-center">
+                <h2 class="text-4xl md:text-5xl font-extrabold tracking-tighter text-white font-poppins">Some of My Works</h2>
+            </div>
+
+            <!-- Thumbnail Showcase Section -->
+            <div class="thumbnail-showcase relative w-full overflow-hidden py-4">
+                <div class="text-center mb-8">
+                    <h3 class="text-3xl md:text-4xl font-bold tracking-tight font-poppins">Thumbnail Design</h3>
+                    <p class="text-gray-400 mt-2">Crafting clicks with compelling visuals.</p>
+                    <div class="mt-4">
+                        <p class="text-lg accent-color font-semibold">Custom thumbnails starting at $1.5</p>
+                    </div>
+                </div>
+                <div class="thumbnail-scroller">
+                    <!-- Images duplicated for seamless loop -->
+                    <div class="thumbnail-item aspect-video bg-gray-800 rounded-lg overflow-hidden"><img src="https://i.ytimg.com/vi/1SRp4-_mptU/maxresdefault.jpg" alt="Thumbnail 1" class="w-full h-full object-cover"></div>
+                    <div class="thumbnail-item aspect-video bg-gray-800 rounded-lg overflow-hidden"><img src="https://i.ytimg.com/vi/0164JnjdPsk/maxresdefault.jpg" alt="Thumbnail 2" class="w-full h-full object-cover"></div>
+                    <div class="thumbnail-item aspect-video bg-gray-800 rounded-lg overflow-hidden"><img src="https://i.ytimg.com/vi/EoTpOYaD7bA/maxresdefault.jpg" alt="Thumbnail 3" class="w-full h-full object-cover"></div>
+                    <div class="thumbnail-item aspect-video bg-gray-800 rounded-lg overflow-hidden"><img src="https://i.ytimg.com/vi/mIeYhT0hYy4/maxresdefault.jpg" alt="Thumbnail 4" class="w-full h-full object-cover"></div>
+                    <div class="thumbnail-item aspect-video bg-gray-800 rounded-lg overflow-hidden"><img src="https://i.ytimg.com/vi/qEbM1pB6_so/maxresdefault.jpg" alt="Thumbnail 5" class="w-full h-full object-cover"></div>
+                    
+                    <div class="thumbnail-item aspect-video bg-gray-800 rounded-lg overflow-hidden"><img src="https://i.ytimg.com/vi/1SRp4-_mptU/maxresdefault.jpg" alt="Thumbnail 1" class="w-full h-full object-cover"></div>
+                    <div class="thumbnail-item aspect-video bg-gray-800 rounded-lg overflow-hidden"><img src="https://i.ytimg.com/vi/0164JnjdPsk/maxresdefault.jpg" alt="Thumbnail 2" class="w-full h-full object-cover"></div>
+                    <div class="thumbnail-item aspect-video bg-gray-800 rounded-lg overflow-hidden"><img src="https://i.ytimg.com/vi/EoTpOYaD7bA/maxresdefault.jpg" alt="Thumbnail 3" class="w-full h-full object-cover"></div>
+                    <div class="thumbnail-item aspect-video bg-gray-800 rounded-lg overflow-hidden"><img src="https://i.ytimg.com/vi/mIeYhT0hYy4/maxresdefault.jpg" alt="Thumbnail 4" class="w-full h-full object-cover"></div>
+                    <div class="thumbnail-item aspect-video bg-gray-800 rounded-lg overflow-hidden"><img src="https://i.ytimg.com/vi/qEbM1pB6_so/maxresdefault.jpg" alt="Thumbnail 5" class="w-full h-full object-cover"></div>
+                </div>
+            </div>
+
+            <!-- YouTube Videos Section -->
+            <div>
+                <div class="text-center mb-12 md:mb-16">
+                    <h3 class="text-3xl md:text-4xl font-bold tracking-tight font-poppins">YouTube Videos</h3>
+                    <p class="text-gray-400 mt-2">Long-form storytelling edits.</p>
+                    <div class="mt-4">
+                        <p class="text-lg accent-color font-semibold">full video editing from $1.6 per minute</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 max-w-5xl mx-auto">
+                    <div class="project-card group relative aspect-video rounded-lg overflow-hidden cursor-pointer" onclick="openModal('youtube1')"><img src="https://img.youtube.com/vi/1SRp4-_mptU/hqdefault.jpg" alt="Jaani Scambaits Video Thumbnail" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"><div class="project-overlay absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 transition-opacity duration-300"><div class="text-center text-white p-4"><h3 class="text-xl font-bold">When Scammers Lose Money</h3><p class="text-sm">Jaani Scambaits</p></div></div></div>
+                    <div class="project-card group relative aspect-video rounded-lg overflow-hidden cursor-pointer" onclick="openModal('youtube2')"><img src="https://img.youtube.com/vi/0164JnjdPsk/hqdefault.jpg" alt="Scammer Gets Scared Video Thumbnail" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"><div class="project-overlay absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 transition-opacity duration-300"><div class="text-center text-white p-4"><h3 class="text-xl font-bold">Scammer Gets Scared and Ends Call</h3><p class="text-sm">Jaani Scambaits</p></div></div></div>
+                </div>
+            </div>
+
+            <!-- YouTube Shorts Section -->
+            <div>
+                <div class="text-center mb-12 md:mb-16">
+                    <h3 class="text-3xl md:text-4xl font-bold tracking-tight font-poppins">YouTube Shorts</h3>
+                    <p class="text-gray-400 mt-2">Fast-paced, high-retention vertical content.</p>
+                    <div class="mt-4">
+                        <p class="text-lg accent-color font-semibold">Shorts editing from $2.5 per video</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-2 gap-4 md:gap-6 max-w-xl mx-auto">
+                    <div class="project-card group relative aspect-[9/16] rounded-lg overflow-hidden cursor-pointer" onclick="openModal('short1')"><img src="https://i.ytimg.com/vi/SCdX930LtVU/hqdefault.jpg" alt="Shorts Thumbnail 1" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"><div class="project-overlay absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 transition-opacity duration-300"><div class="text-center text-white p-4"><h3 class="text-lg font-bold">Scammer Gets Annoyed</h3><p class="text-xs">Jaani Scambaits</p></div></div></div>
+                    <div class="project-card group relative aspect-[9/16] rounded-lg overflow-hidden cursor-pointer" onclick="openModal('short2')"><img src="https://i.ytimg.com/vi/qEbM1pB6_so/hqdefault.jpg" alt="Shorts Thumbnail 2" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"><div class="project-overlay absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 transition-opacity duration-300"><div class="text-center text-white p-4"><h3 class="text-lg font-bold">Just a Normal Day</h3><p class="text-xs">Jaani Scambaits</p></div></div></div>
+                </div>
+            </div>
+
+            <!-- Analytics and Contact Button Section -->
+            <div class="text-center pt-12">
+                <p class="text-xl md:text-2xl text-gray-300 italic mb-8 font-poppins">"I can help you reach your desired audience"</p>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-8">
+                    <!-- Analytics Card -->
+                    <div class="group relative flex w-80 flex-col rounded-xl bg-slate-950 p-4 shadow-2xl transition-all duration-300 hover:scale-[1.02] hover:shadow-indigo-500/20">
+                        <div class="absolute inset-0 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 opacity-20 blur-sm transition-opacity duration-300 group-hover:opacity-30"></div>
+                        <div class="absolute inset-px rounded-[11px] bg-slate-950"></div>
+                        <div class="relative">
+                            <div class="mb-4 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500">
+                                        <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-sm font-semibold text-white">Performance Analytics</h3>
+                                </div>
+                                <span class="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-500">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                    Live
+                                </span>
+                            </div>
+                            <div class="mb-4 grid grid-cols-2 gap-4">
+                                <div class="rounded-lg bg-slate-900/50 p-3">
+                                    <p class="text-xs font-medium text-slate-400">Total Views</p>
+                                    <p class="text-lg font-semibold text-white">24.5K</p>
+                                    <span class="text-xs font-medium text-emerald-500">+12.3%</span>
+                                </div>
+                                <div class="rounded-lg bg-slate-900/50 p-3">
+                                    <p class="text-xs font-medium text-slate-400">Conversions</p>
+                                    <p class="text-lg font-semibold text-white">1.2K</p>
+                                    <span class="text-xs font-medium text-emerald-500">+8.1%</span>
+                                </div>
+                            </div>
+                            <div class="mb-4 h-24 w-full overflow-hidden rounded-lg bg-slate-900/50 p-3">
+                                <div class="flex h-full w-full items-end justify-between gap-1">
+                                    <div class="h-[40%] w-3 rounded-sm bg-indigo-500/30"><div class="h-[60%] w-full rounded-sm bg-indigo-500 transition-all duration-300"></div></div>
+                                    <div class="h-[60%] w-3 rounded-sm bg-indigo-500/30"><div class="h-[40%] w-full rounded-sm bg-indigo-500 transition-all duration-300"></div></div>
+                                    <div class="h-[75%] w-3 rounded-sm bg-indigo-500/30"><div class="h-[80%] w-full rounded-sm bg-indigo-500 transition-all duration-300"></div></div>
+                                    <div class="h-[45%] w-3 rounded-sm bg-indigo-500/30"><div class="h-[50%] w-full rounded-sm bg-indigo-500 transition-all duration-300"></div></div>
+                                    <div class="h-[85%] w-3 rounded-sm bg-indigo-500/30"><div class="h-[90%] w-full rounded-sm bg-indigo-500 transition-all duration-300"></div></div>
+                                    <div class="h-[65%] w-3 rounded-sm bg-indigo-500/30"><div class="h-[70%] w-full rounded-sm bg-indigo-500 transition-all duration-300"></div></div>
+                                    <div class="h-[95%] w-3 rounded-sm bg-indigo-500/30"><div class="h-[85%] w-full rounded-sm bg-indigo-500 transition-all duration-300"></div></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-medium text-slate-400">Last 7 days</span>
+                                    <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </div>
+                                <button class="flex items-center gap-1 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 px-3 py-1 text-xs font-medium text-white transition-all duration-300 hover:from-indigo-600 hover:to-purple-600">
+                                    View Details
+                                    <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Hire Me Button -->
+                    <button type="button" class="button" id="openContactModalBtn">
+                      <span class="fold"></span>
+                      <div class="points_wrapper">
+                        <i class="point"></i><i class="point"></i><i class="point"></i><i class="point"></i><i class="point"></i><i class="point"></i><i class="point"></i><i class="point"></i><i class="point"></i><i class="point"></i>
+                      </div>
+                      <span class="inner">
+                          <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+                              <polyline points="13.18 1.37 13.18 9.64 21.45 9.64 10.82 22.63 10.82 14.36 2.55 14.36 13.18 1.37"></polyline>
+                          </svg>
+                          Hire me!
+                      </span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section-fade-in mt-24 md:mt-32 max-w-4xl mx-auto">
+            <div class="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+                <div class="w-48 h-48 md:w-60 md:h-60 flex-shrink-0">
+                    <img src="https://yt3.googleusercontent.com/ytc/AIdro_k2H5V6V9Jwwv_Gmn2_21-I5rqiJzRjO3fT2pYjTw=s176-c-k-c0x00ffffff-no-rj" alt="Portrait of Liku Mondal" class="w-full h-full object-cover rounded-full shadow-lg">
+                </div>
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold tracking-tight font-poppins">Hey, I'm Liku.</h2>
+                    <p class="mt-4 text-gray-300 leading-relaxed">I've been obsessed with telling stories through video for the past 4 years. My focus is on creating energetic, fast-paced edits that people actually want to watch. I believe every frame matters and that great editing is an invisible art that drives emotion and narrative.</p>
+                    <p class="mt-4 text-gray-400 leading-relaxed">When I'm not in Premiere Pro, I'm probably trying to find the best coffee in town or flying my drone.</p>
+                    
+                    <div class="mt-8">
+                        <h3 class="text-lg font-semibold text-gray-200 font-poppins">Software I Use</h3>
+                        <div class="flex items-center space-x-6 mt-4">
+                            <!-- Adobe Premiere Pro -->
+                            <svg class="h-10 w-10 text-gray-400" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Adobe Premiere Pro</title><path d="M22.936 21.332l-2.268-4.44h-4.332v4.44H14V2.668h8.132c1.2 0 2.132.868 2.132 2.068v12.132c0 2.664-2.2 4.464-5.328 4.464zm-2.268-6.672h2.064V4.932h-2.064v9.728zM9.332 21.332H7.064L2.668 13.4V2.668h2.268v9.46L9.332 2.668h2.268l-4.4 9.064z" fill="currentColor"/></svg>
+                            <!-- CapCut -->
+                            <svg class="h-10 w-10 text-gray-400" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>CapCut</title><path d="M6.31,3.43H17.69a2.88,2.88,0,0,1,2.88,2.88V17.69a2.88,2.88,0,0,1-2.88,2.88H6.31A2.88,2.88,0,0,1,3.43,17.69V6.31A2.88,2.88,0,0,1,6.31,3.43ZM15.2,12l-4.24-3.23v6.46Z" fill="currentColor"/></svg>
+                            <!-- Adobe Photoshop -->
+                            <svg class="h-10 w-10 text-gray-400" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Adobe Photoshop</title><path d="M22.936 21.332h-2.268l-1.668-4.44h-4.8v4.44H11.8V2.668h6.8c2.4 0 4.268 1.668 4.268 4.2s-1.868 4.2-4.268 4.2h-4.532v2.268h2.264zm-6.8-8.8h4.532c1.132 0 2.064-.868 2.064-2.068s-.932-2.068-2.064-2.068h-4.532zM8.532 21.332H4.132L2.668 17.4V2.668h2.268v10.864L7.2 2.668h2.268l-3.2 8.8z" fill="currentColor"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Contact Footer -->
+    <footer id="contact" class="mt-24 md:mt-32 py-16 md:py-24 bg-[#151515]">
+        <div class="container mx-auto px-4 text-center">
+            <div class="flex justify-center space-x-6">
+                <a href="https://www.instagram.com/likumondal_/" target="_blank" class="text-gray-400 hover:text-white transition-colors duration-300">Instagram</a>
+                <a href="https://www.youtube.com/@Liku_Mondal" target="_blank" class="text-gray-400 hover:text-white transition-colors duration-300">YouTube</a>
+                <a href="https://www.linkedin.com/in/likumondal/" target="_blank" class="text-gray-400 hover:text-white transition-colors duration-300">LinkedIn</a>
+            </div>
+            <p class="mt-12 text-sm text-gray-600">&copy; 2024 Liku Mondal. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Project Modal -->
+    <div id="project-modal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-80 opacity-0 pointer-events-none" onclick="closeModal()">
+        <div class="modal-content bg-[#1C1C1C] rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto transform scale-95" onclick="event.stopPropagation()"></div>
+    </div>
+    
+    <!-- Contact Modal -->
+    <div id="contact-modal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-80 opacity-0 pointer-events-none">
+        <div class="modal-content bg-[#1f2937] text-white rounded-2xl shadow-2xl w-full max-w-md transform scale-95 p-6 text-center" onclick="event.stopPropagation()">
+            <h3 class="text-2xl font-bold mb-6">Contact me on...</h3>
+            <div class="space-y-4">
+                <a href="https://discord.com/users/755483213328547901" target="_blank" class="flex items-center justify-center w-full p-4 rounded-lg bg-[#5865F2] hover:bg-opacity-90 transition-colors font-semibold"><svg class="w-6 h-6 mr-3" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4464.8253-.6182 1.2525a17.7364 17.7364 0 00-4.6376 0c-.1718-.4271-.4072-.8772-.6182-1.2525a.0741.0741 0 00-.0785-.0371 19.7913 19.7913 0 00-4.8851 1.5152.069.069 0 00-.0321.0276C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8781-1.2982 1.229-2.011a.0727.0727 0 00-.0434-.1054 18.0114 18.0114 0 01-1.9996-.9492.0741.0741 0 01-.0206-.0777c.0385-.0561.0817-.1122.1225-.1656a.0741.0741 0 01.0785-.0086c.6313.2326 1.2827.4288 1.9555.576a.0747.0747 0 00.0842-.0434c.5479-1.2202.9038-2.3168 1.0977-3.2654a.0741.0741 0 00-.0434-.0842c-.6896-.2412-1.38-.5016-2.0315-.794a.0741.0741 0 00-.0842.0086c-.0817.0647-.1548.138-.2192.2192a.0741.0741 0 00.012.1054c.218.1718.4271.3437.645.5156a.0741.0741 0 00.066.0086c.5479-.1941 1.0647-.4199 1.5599-.6732a.0741.0741 0 00.0434-.093c-.012-.0561-.0321-.1037-.052-.1569a.0741.0741 0 00-.066-.0371c-1.5997-.4702-3.0495-.7629-4.3492-.8772a.0741.0741 0 00-.066.0371c-.0321.0475-.052.1037-.0817.1569a.0741.0741 0 00.0434.093c.8781.4112 1.7648.7452 2.6288 1.0057a.0741.0741 0 00.0785-.0276c.012-.0178.0206-.0371.0321-.0561a18.1059 18.1059 0 002.9581-5.188.0741.0741 0 00-.066-.093c-.4464-.138-.8928-.276-1.3392-.4199a.0741.0741 0 00-.0785.0276c-.1622.25-.3153.5016-.4616.7629a.0741.0741 0 00.0206.1054c.7281.4524 1.474.8486 2.2471 1.167a.0741.0741 0 00.0842-.0276c.4271-.5839.8186-1.1906 1.1611-1.82a.0746.0746 0 00.0043-.0647c-.012-.0178-.0206-.0371-.0321-.0561a.0741.0741 0 00-.0785-.0276c-.4616.1293-.9232.2586-1.38.3879a.0741.0741 0 00-.066.0561c-.0321.0475-.052.1037-.0817.1569a.0741.0741 0 00.052.093c.4892.1718.9962.3153 1.5032.4375a.0741.0741 0 00.0842-.0371c.1444-.2861.2888-.5839.4271-.8859a.0741.0741 0 00-.012-.0842c-.0321-.0262-.066-.0561-.0992-.0777a.0727.0727 0 00-.0842.0086c-.1941.2192-.3879.4375-.5722.6644a.0741.0741 0 00.012.1054c.25.1718.5105.335.7629.4929a.0741.0741 0 00.0785-.0086c.6095-.2586 1.2012-.5564 1.7543-.8859a.0741.0741 0 00.0321-.093c-.0043-.0262-.012-.0561-.0206-.0777a.0741.0741 0 00-.0785-.0371c-.5636.1718-1.1272.3153-1.6908.4199a.0741.0741 0 00-.066.0647c-.012.0475-.0206.1037-.0321.1569a.0741.0741 0 00.066.0842c1.8012.3153 3.5549.2586 5.188-.093a.0741.0741 0 00.066-.0842c-.0043-.0475-.012-.093-.0206-.138a.0741.0741 0 00-.066-.0561c-.5839-.1718-1.1678-.3523-1.7457-.5636a.0741.0741 0 00-.0785.0086c-.1444.1293-.2888.2586-.4271.3965a.0741.0741 0 00.0206.114c.218.1122.4464.2192.6644.3239a.0741.0741 0 00.0842-.0086c.6644-.3437 1.2914-.7452 1.8806-1.1992a.0741.0741 0 00.0321-.0842c-.012-.0475-.0206-.093-.0321-.138a.0741.0741 0 00-.0842-.0459c-1.0326.3153-2.0528.5393-3.0495.696a.0741.0741 0 00-.066.0754c.012.1037.0206.2088.0321.3153a.0741.0741 0 00.0842.0647c.5839-.0647 1.1592-.1622 1.7228-.2861a.0741.0741 0 00.066-.0647c.0206-.093.0434-.186.052-.2861a.0727.0727 0 00-.052-.0842c-2.0799-.6558-3.9571-1.5937-5.6267-2.7684a.0741.0741 0 00-.0785-.0086c-.2412.1467-.4823.2934-.7234.44a.0741.0741 0 00-.0434.0754c.0732.859.4892 1.8012 1.0532 2.6288a.0741.0741 0 00.0928.0459c.5636-.2672 1.1185-.5636 1.6648-.8772a.0741.0741 0 00.0321-.0842c-.012-.0475-.0206-.093-.0434-.138a.0741.0741 0 00-.0842-.0371c-.4375.1467-.875.2934-1.3125.44a.0741.0741 0 00-.052.0754c.012.0842.0321.1622.0434.2412a.0741.0741 0 00.0842.0561c.4892-.093.9784-.1941 1.459-.3153a.0741.0741 0 00.066-.0647c.0732-.25.1379-.5016.2023-.7543a.0741.0741 0 00-.052-.0842c-.8186-.25-1.6372-.4702-2.4352-.6644a.0741.0741 0 00-.0842.0276c-.3066.4524-.6044.9048-.8928 1.3748a.0741.0741 0 00.0206.093c.2785.186.5636.3523.8486.5156a.0741.0741 0 00.0842-.0086c.4892-.2586.9784-.5156 1.459-.794a.0741.0741 0 00.0321-.0842c-.012-.0475-.0206-.093-.0434-.138a.0741.0741 0 00-.0842-.0371c-.4271.138-.8542.276-1.2827.4112a.0741.0741 0 00-.052.0754c.0043.0842.012.1622.0206.2412a.0741.0741 0 00.0842.0647c.4271-.0647.8542-.1293 1.2827-.2023a.0741.0741 0 00.066-.0647c.0992-.3523.186-.7046.2672-1.0655a.0741.0741 0 00-.052-.0842c-.6558-.1718-1.3125-.3153-1.9641-.4375a.0741.0741 0 00-.0785.0276c-.5293.8486-1.0185 1.6794-1.459 2.4924a.0741.0741 0 00.0206.093c.3066.2023.622.3879.936.5636a.0741.0741 0 00.0842-.0178c.5293-.3437 1.0418-.7046 1.5421-1.0833a.0741.0741 0 00.0321-.0842c-.012-.0475-.0206-.093-.0434-.138a.0741.0741 0 00-.0842-.0371c-.3965.1122-.793.2279-1.1895.3437a.0741.0741 0 00-.052.0754c.0043.0842.012.1622.0206.2412a.0741.0741 0 00.0842.0647c.3879-.0561.7758-.1209 1.1611-.186a.0741.0741 0 00.066-.0754c.0647-.25.1293-.5016.186-.7543a.0741.0741 0 00-.052-.0842c-.5839-.1467-1.1678-.2672-1.7543-.3879a.0741.0741 0 00-.0785.0371c-.3523.5636-.696.1181-1.027 1.7772a.0741.0741 0 00.0321.0842c.2888.1622.5839.3153.8781.4524a.0741.0741 0 00.0842-.0178c.4892-.3153.9698-.6558 1.4411-1.0141a.0741.0741 0 00.0321-.0842c-.012-.0475-.0206-.093-.0434-.138a.0741.0741 0 00-.0842-.0371c-.3523.093-.7046.186-.10532.2861a.0741.0741 0 00-.052.0754c.0043.0842.012.1622.0206.2412a.0741.0741 0 00.0842.0647c.3523-.0475.696-.1037 1.0398-.1622a.0741.0741 0 00.066-.0754c.052-.25.1037-.5016.1444-.7543a.0741.0741 0 00-.052-.0842c-2.1062-.488-4.1447-.6464-6.1485-.488a.0741.0741 0 00-.066.0647c-.0206.1293-.0434.2586-.052.3879a.0741.0741 0 00.066.0842c3.2843.4112 6.2018 1.4813 8.681 3.127a.0741.0741 0 00.0842.0086c.0817-.0475.1548-.1037.2192-.1622a.0741.0741 0 00-.012-.1054c-.1037-.0842-.2088-.1718-.3153-.2586a.0741.0741 0 00-.0842-.0086c-2.4265 1.1584-4.853 1.8984-7.234 2.2471a.0741.0741 0 00-.066.0754c-.012.0842-.0206.1622-.0206.25a.0741.0741 0 00.0785.0754c2.5894-.0371 5.1468-.622 7.578-1.7228a.0741.0741 0 00.052-.0754c-.0043-.093-.0206-.186-.0321-.2774a.0727.0727 0 00-.0785-.0561c-.3879.0561-.7758.093-1.1611.1293a.0741.0741 0 00-.0785.0647c-.0817.2192-.1622.4375-.25.6558a.0741.0741 0 00.052.093c.4271.1037.8542.1941 1.2827.2774a.0741.0741 0 00.0842-.0459c.2192-.3523.4271-.7132.6182-1.0833a.0741.0741 0 00-.0206-.093c-.3066-.1941-.622-.3697-.936-.5393a.0741.0741 0 00-.0842.0086c-.186.25-.3697.5016-.5479.7629a.0741.0741 0 00.0206.1054c.3523.2192.7132.4288 1.074.6182a.0741.0741 0 00.0842-.0178c.3153-.25.6131-.5156.9038-.794a.0741.0741 0 00.012-.093c-.0434-.0842-.0928-.1622-.1444-.2412a.0741.0741 0 00-.0928-.0276c-.3066.1122-.6131.2192-.9192.3239a.0741.0741 0 00-.052.0754c.012.0842.0206.1622.0434.2412a.0741.0741 0 00.0842.0561c.2888-.0475.5722-.093.8542-.1534a.0741.0741 0 00.052-.0754c.0321-.2192.066-.4375.0817-.6644a.0741.0741 0 00-.066-.0842c-.4112-.0647-.8186-.1293-1.229-.1941a.0741.0741 0 00-.0842.0459c-.1941.4112-.3879.8186-.5722 1.2312a.0741.0741 0 00.0434.093c1.5819.5016 3.127.8186 4.6376.9492a.0741.0741 0 00.0785-.0561c.2192-.479.4112-.9784.5722-1.4854a.0741.0741 0 00-.0321-.0842z"></path></svg><span>Discord</span></a>
+                <a href="https://www.instagram.com/likumondal_/" target="_blank" class="flex items-center justify-center w-full p-4 rounded-lg bg-gradient-to-r from-yellow-400 via-red-500 to-pink-500 hover:opacity-90 transition-opacity font-semibold"><svg class="w-6 h-6 mr-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.85s-.011 3.584-.069 4.85c-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07s-3.584-.012-4.85-.07c-3.252-.148-4.771-1.691-4.919-4.919-.058-1.265-.069-1.645-.069-4.85s.011-3.584.069-4.85c.149-3.225 1.664-4.771 4.919-4.919C8.416 2.175 8.796 2.163 12 2.163zm0 1.441c-3.171 0-3.529.012-4.762.069-2.625.12-3.999 1.5-4.12 4.12C3.07 8.982 3.059 9.353 3.059 12s.011 3.018.069 4.258c.12 2.625 1.495 3.999 4.12 4.12 1.233.057 1.591.069 4.762.069s3.529-.012 4.762-.069c2.625-.12 3.999-1.5 4.12-4.12.058-1.24.069-1.611.069-4.258s-.011-3.018-.069-4.258c-.12-2.625-1.495-3.999-4.12-4.12C15.529 3.614 15.171 3.604 12 3.604zM12 6.865A5.135 5.135 0 1012 17.135 5.135 5.135 0 0012 6.865zm0 8.82A3.685 3.685 0 1112 8.305a3.685 3.685 0 010 7.38zm6.406-8.302a1.25 1.25 0 100 2.5 1.25 1.25 0 000-2.5z"></path></svg><span>Instagram</span></a>
+                <a href="https://t.me/Liku_Mondal" target="_blank" class="flex items-center justify-center w-full p-4 rounded-lg bg-[#2AABEE] hover:bg-opacity-90 transition-colors font-semibold"><svg class="w-6 h-6 mr-3" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23a.5.5 0 00-.15-.48l-3.03-2.94c-.5-.48-.15-1.32.57-1.23l4.14.6a.5.5 0 00.47-.26l1.85-3.76c.33-.67 1.34-.67 1.67 0l1.85 3.76a.5.5 0 00.47.26l4.14-.6c.72-.09 1.07.75.57 1.23l-3.03 2.94a.5.5 0 00-.15.48l.28 4.23c.12.83-.73 1.45-1.46 1.04l-3.7-2.13a.5.5 0 00-.5 0l-3.7 2.13c-.73.42-1.58-.2-1.46-1.03z"></path></svg><span>Telegram</span></a>
+            </div>
+            <button id="closeContactModalBtn" class="absolute top-3 right-4 text-gray-400 hover:text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- DATA FOR MODALS ---
+        const projectData = {
+            youtube1: { title: 'When Scammers Lose Money', client: 'Jaani Scambaits', description: 'A fast-paced, comedic scambaiting video that required tight editing to highlight the funniest moments and reactions.', role: 'Editor', videoUrl: 'https://www.youtube.com/embed/1SRp4-_mptU', aspect: 'video' },
+            youtube2: { title: 'Scammer Gets Scared and Ends Call', client: 'Jaani Scambaits', description: 'An intense scambaiting video where the scammer gets progressively more scared, leading to a sudden end to the call. Edited to build tension and highlight the key moments.', role: 'Editor', videoUrl: 'https://www.youtube.com/embed/0164JnjdPsk', aspect: 'video' },
+            short1: { title: 'Scammer Gets Annoyed', client: 'Jaani Scambaits', description: 'A vertical short designed for high retention, focusing on a key moment of frustration from the scammer.', role: 'Editor', videoUrl: 'https://www.youtube.com/embed/SCdX930LtVU', aspect: 'short' },
+            short2: { title: 'Just a Normal Day', client: 'Jaani Scambaits', description: 'Quick cuts and engaging captions make this short perfect for grabbing attention on the YouTube Shorts feed.', role: 'Editor', videoUrl: 'https://www.youtube.com/embed/qEbM1pB6_so', aspect: 'short' }
+        };
+
+        // --- PROJECT MODAL LOGIC ---
+        const projectModal = document.getElementById('project-modal');
+        const projectModalContent = projectModal.querySelector('.modal-content');
+
+        function openModal(projectId) {
+            const data = projectData[projectId];
+            if (!data) return;
+            const aspectClass = data.aspect === 'short' ? 'aspect-[9/16] mx-auto max-w-sm' : 'aspect-video';
+            projectModalContent.innerHTML = `<div class="${aspectClass}"><iframe src="${data.videoUrl}?autoplay=1&modestbranding=1&showinfo=0&rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-full h-full"></iframe></div><div class="p-6 md:p-8"><h2 class="text-2xl md:text-3xl font-bold">${data.title}</h2><p class="text-md accent-color mt-1">${data.client}</p><p class="mt-4 text-gray-300">${data.description}</p><div class="mt-6 pt-4 border-t border-gray-700"><h4 class="text-sm font-semibold text-gray-400 uppercase tracking-wider">Role</h4><p class="text-gray-200">${data.role}</p></div></div><button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>`;
+            document.body.style.overflow = 'hidden';
+            projectModal.classList.remove('opacity-0', 'pointer-events-none');
+            projectModal.querySelector('.modal-content').classList.remove('scale-95');
+        }
+
+        function closeModal() {
+            document.body.style.overflow = 'auto';
+            projectModal.classList.add('opacity-0', 'pointer-events-none');
+            projectModal.querySelector('.modal-content').classList.add('scale-95');
+            setTimeout(() => { projectModalContent.innerHTML = ''; }, 300);
+        }
+
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeModal(); });
+
+        // --- CONTACT MODAL LOGIC ---
+        const contactModal = document.getElementById('contact-modal');
+        const openContactBtn = document.getElementById('openContactModalBtn');
+        const closeContactBtn = document.getElementById('closeContactModalBtn');
+
+        const openContactModal = () => {
+            document.body.style.overflow = 'hidden';
+            contactModal.classList.remove('opacity-0', 'pointer-events-none');
+            contactModal.querySelector('.modal-content').classList.remove('scale-95');
+        };
+        const closeContactModal = () => {
+            document.body.style.overflow = 'auto';
+            contactModal.classList.add('opacity-0', 'pointer-events-none');
+            contactModal.querySelector('.modal-content').classList.add('scale-95');
+        };
+
+        openContactBtn.addEventListener('click', openContactModal);
+        closeContactBtn.addEventListener('click', closeContactModal);
+        contactModal.addEventListener('click', closeContactModal);
+
+        // --- SCROLL FADE-IN ANIMATION ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.section-fade-in').forEach(section => { observer.observe(section); });
+
+    </script>
+</body>
+</html>
